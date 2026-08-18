@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useSearchParams } from 'react-router-dom';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
 
@@ -14,7 +15,7 @@ type Phase = 'intro' | 'chat' | 'complete';
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
 const BRIEF_MARKER = '---BRIEF_FINAL---';
-const N8N_BRIEF_URL = import.meta.env.VITE_N8N_BRIEF_URL as string | undefined;
+const NOTIFY_EMAIL = 'proyecto.mindwave@gmail.com';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -71,6 +72,10 @@ const MindwaveIcon: React.FC = () => (
 // ─── Componente Principal ─────────────────────────────────────────────────────
 
 const DescubrimientoPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const leadId = searchParams.get('lead') ?? undefined;
+  const conversationId = searchParams.get('conv') ?? undefined;
+
   const [phase, setPhase] = useState<Phase>('intro');
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -95,6 +100,24 @@ const DescubrimientoPage: React.FC = () => {
     textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 160)}px`;
   }, [input]);
 
+  // ── Calificador de lead (fire & forget al completar el brief) ──
+  const qualifyLead = useCallback(async (history: Message[]) => {
+    if (!leadId || !conversationId) return;
+    try {
+      await fetch('/api/qualify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: history.map(({ role, content }) => ({ role, content })),
+          leadId,
+          conversationId,
+        }),
+      });
+    } catch (err) {
+      console.error('Qualify error:', err);
+    }
+  }, [leadId, conversationId]);
+
   // ── Llamada a la API ──
   const callApi = useCallback(async (history: Message[]) => {
     setIsLoading(true);
@@ -107,7 +130,7 @@ const DescubrimientoPage: React.FC = () => {
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: apiMessages }),
+        body: JSON.stringify({ messages: apiMessages, conversationId }),
       });
 
       if (!response.ok) {
@@ -128,7 +151,8 @@ const DescubrimientoPage: React.FC = () => {
         setMessages(finalHistory);
         setBrief(cleanBrief);
         setPhase('complete');
-        sendBriefToN8n(cleanBrief);
+        setBriefSent(true);
+        qualifyLead(finalHistory);
       } else {
         setMessages([...history, { role: 'assistant', content: aiText }]);
       }
@@ -145,33 +169,7 @@ const DescubrimientoPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, []);
-
-  // ── Enviar brief a n8n ──
-  const sendBriefToN8n = async (briefText: string) => {
-    if (!N8N_BRIEF_URL) {
-      console.warn('VITE_N8N_BRIEF_URL no está configurada. Brief no enviado a n8n.');
-      setBriefSent(true);
-      return;
-    }
-
-    try {
-      const clientName = extractFromBrief(briefText, 'Cliente');
-      const clientEmail = extractFromBrief(briefText, 'Email de contacto');
-
-      const res = await fetch(N8N_BRIEF_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ brief: briefText, clientName, clientEmail }),
-      });
-
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      setBriefSent(true);
-    } catch (err) {
-      console.error('Error al enviar brief a n8n:', err);
-      setBriefSendError(true);
-    }
-  };
+  }, [conversationId, qualifyLead]);
 
   // ── Iniciar chat ──
   const startChat = () => {
@@ -338,7 +336,7 @@ const DescubrimientoPage: React.FC = () => {
                   disabled={isLoading}
                   placeholder="Escribí tu respuesta... (Enter para enviar, Shift+Enter para nueva línea)"
                   rows={1}
-                  className="flex-1 bg-transparent text-white placeholder-slate-500 text-sm resize-none outline-none leading-relaxed disabled:opacity-50 min-h-[24px]"
+                  className="flex-1 bg-transparent text-white placeholder-slate-500 text-sm resize-none outline-none leading-relaxed disabled:opacity-50 min-h-6"
                 />
                 <motion.button
                   onClick={sendMessage}
@@ -426,10 +424,15 @@ const DescubrimientoPage: React.FC = () => {
               </div>
 
               {briefSendError && (
-                <p className="mt-4 text-xs text-amber-400 text-center bg-amber-900/20 border border-amber-800/30 rounded-lg px-4 py-3">
-                  No se pudo conectar con n8n. Copiá el brief y enviánoslo a{' '}
-                  <strong>hola@mindwave.com</strong>
-                </p>
+                <div className="mt-4 text-xs text-amber-400 text-center bg-amber-900/20 border border-amber-800/30 rounded-lg px-4 py-3">
+                  <p className="mb-2">No se pudo conectar con el sistema. Enviá el brief por email:</p>
+                  <a
+                    href={`mailto:${NOTIFY_EMAIL}?subject=Brief Mindwave — ${extractFromBrief(brief, 'Cliente')}&body=${encodeURIComponent(brief)}`}
+                    className="inline-block rounded-full bg-amber-500/20 border border-amber-500/40 px-4 py-2 text-amber-300 hover:bg-amber-500/30 transition-colors font-medium"
+                  >
+                    Enviar brief por email →
+                  </a>
+                </div>
               )}
             </motion.div>
           )}

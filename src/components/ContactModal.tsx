@@ -15,10 +15,6 @@ const CheckIcon = () => (
   </svg>
 );
 
-// URL del webhook de n8n — configurar en .env.local como VITE_N8N_CONTACTO_URL
-// Ejemplo: https://tu-n8n.tudominio.com/webhook/mindwave-contacto
-const N8N_WEBHOOK_URL = import.meta.env.VITE_N8N_CONTACTO_URL as string | undefined;
-
 interface ContactModalProps {
   handleClose: () => void;
 }
@@ -47,19 +43,8 @@ const ContactModal: React.FC<ContactModalProps> = ({ handleClose }) => {
       message: formData.get('message') as string,
     };
 
-    // Si no hay webhook configurado, simulamos éxito y navegamos
-    if (!N8N_WEBHOOK_URL) {
-      console.warn('VITE_N8N_CONTACTO_URL no está configurada. Simulando envío.');
-      setStatus('success');
-      setTimeout(() => {
-        handleClose();
-        navigate('/descubrimiento');
-      }, 1800);
-      return;
-    }
-
     try {
-      const response = await fetch(N8N_WEBHOOK_URL, {
+      const response = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -67,10 +52,12 @@ const ContactModal: React.FC<ContactModalProps> = ({ handleClose }) => {
 
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
+      const { leadId, conversationId } = await response.json();
+
       setStatus('success');
       setTimeout(() => {
         handleClose();
-        navigate('/descubrimiento');
+        navigate(`/descubrimiento?lead=${leadId}&conv=${conversationId}`);
       }, 1800);
     } catch (err) {
       console.error('Error al enviar formulario:', err);
