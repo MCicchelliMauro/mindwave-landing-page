@@ -33,7 +33,7 @@ Respuesta: Si lo crees más conveniente por el momento por email. Pero si pudier
      - **Descripción:** Una plataforma SaaS de IA que permite la traducción, síntesis y clonación de voz en tiempo real con muy baja latencia. Orquesta comunicaciones WebRTC a través de LiveKit y gestiona un flujo completo de inferencia a través de modelos avanzados (Whisper para transcripción, Qwen para traducción, CosyVoice para texto-a-voz y RVC para clonación/refinamiento de voz), habilitando interacciones de voz conversacionales y multilingües con capacidad de interrupción (barge-in).
      - **Tipo:** Inteligencia Artificial y VoiceTech (B2B/B2C SaaS)."
 
-  4. **Plataforma S2ST de Traducción de Voz en Tiempo Real -**
-     - **Nombre:** SynthVoice -
-     - **Descripción:** Una plataforma y orquestador de muy baja latencia (S2ST pipeline) diseñada para la traducción de voz a voz en tiempo real. Utiliza WebRTC (LiveKit) en el frontend para el manejo fluido del audio en vivo y procesa las señales a través de un backend basado en modelos avanzados de Inteligencia Artificial (Whisper Streaming para transcripción, Qwen para traducción, CosyVoice para generación Text-to-Speech y RVC para refinamiento de voz). El objetivo es romper la barrera del idioma permitiendo conversaciones instantáneas y con mínima latencia de procesamiento. -
-     - **Tipo:** Inteligencia Artificial y Comunicaciones (Speech-to-Speech Translation / Web App).
+  4. **Plataforma Astrológica con IA**
+     - **Nombre:** Tu Data Astral
+     - **Descripción:** Una plataforma web avanzada que combina cálculos astronómicos de alta precisión con la potencia de la Inteligencia Artificial generativa. Permite a los usuarios generar su carta natal en tiempo real, visualizar mandalas interactivos y recibir interpretaciones y análisis psicológicos profundos totalmente personalizados. Además, integra un sistema de gestión para el clima y eventos astrales, brindando una herramienta integral para el autoconocimiento. -
+     - **Tipo:** Astrología y Bienestar Personal (B2C Web App).

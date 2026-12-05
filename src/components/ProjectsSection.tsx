@@ -2,10 +2,32 @@ import React, { useRef, useState, useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
+import { Link } from 'react-router-dom';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const projects = [
+type Project = {
+  id: number;
+  title: string;
+  category: string;
+  description: string;
+  techStack: string[];
+  imageGradient: string;
+  image?: string;
+  href?: string;
+};
+
+const projects: Project[] = [
+  {
+    id: 0,
+    title: 'La Esquina de Tere',
+    category: 'Sitio de ejemplo · Rotisería',
+    description: 'Sitio de muestra para un comercio gastronómico ficticio: carta con precios a la vista, pedido que se arma solo y sale por WhatsApp, catering con precio por persona y una guía de "¿cuántas empanadas pido?".',
+    techStack: ['Carta con precios', 'Pedido por WhatsApp', 'Catering por personas', 'Mobile first'],
+    imageGradient: 'from-orange-600 to-red-900',
+    image: '/ejemplos/rotiseria/empanadas.webp',
+    href: '/ejemplos/rotiseria',
+  },
   {
     id: 1,
     title: 'CRM-Gimmaster',
@@ -117,11 +139,15 @@ const ProjectsSection: React.FC = () => {
                     <div className="absolute inset-0 -z-10 backdrop-blur-md bg-slate-900/60" />
 
                     <div className={`aspect-video w-full lg:w-1/2 rounded-2xl overflow-hidden bg-gradient-to-br ${project.imageGradient} flex items-center justify-center group-hover:scale-[1.02] transition-transform duration-500 shadow-2xl`}>
-                      <div className="text-center px-4">
-                        <span className="text-white/20 text-4xl sm:text-5xl font-black uppercase tracking-widest opacity-50">
-                          {project.title.substring(0, 2)}
-                        </span>
-                      </div>
+                      {project.image ? (
+                        <img src={project.image} alt={`Vista del ${project.category.toLowerCase()}`} loading="lazy" className="w-full h-full object-cover" draggable={false} />
+                      ) : (
+                        <div className="text-center px-4">
+                          <span className="text-white/20 text-4xl sm:text-5xl font-black uppercase tracking-widest opacity-50">
+                            {project.title.substring(0, 2)}
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="w-full lg:w-1/2 flex flex-col justify-center text-left">
@@ -144,6 +170,15 @@ const ProjectsSection: React.FC = () => {
                           </span>
                         ))}
                       </div>
+
+                      {project.href && (
+                        <Link
+                          to={project.href}
+                          className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-mindwave-cyan px-5 py-2.5 text-sm font-bold text-mindwave-navy hover:bg-mindwave-lime transition-colors"
+                        >
+                          Ver sitio de ejemplo →
+                        </Link>
+                      )}
                     </div>
                   </article>
                 </div>
